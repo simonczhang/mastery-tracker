@@ -1,0 +1,1517 @@
+/* ═══════════════════════════════════════════════════════════════════
+   CHRONOGRAPH — an instrument for measuring mastery.
+   Brass marks what you have accumulated. Ember marks what is live.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* surfaces — warm graphite, never flat black */
+  --ink: #08080a;
+  --ink-2: #0d0d10;
+  --panel: #111114;
+  --panel-2: #17171b;
+  --panel-3: #1e1e23;
+
+  /* hairlines — the instrument's engraving */
+  --line: #232329;
+  --line-2: #32323a;
+
+  /* type */
+  --bone: #efeae1;
+  --bone-2: #a8a299;
+  --bone-3: #6e6960;
+
+  /* accents with jobs, not decoration */
+  --brass: #c9a227;
+  --brass-lit: #e8c14a;
+  --brass-deep: #6b5512;
+  --ember: #ff4d1c;
+  --ember-lit: #ff7043;
+  --ember-deep: #7d2a10;
+  --danger: #c4463c;
+
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-data: "Azeret Mono Variable", "Azeret Mono", ui-monospace, monospace;
+  --font-body: "Archivo Variable", "Archivo", system-ui, sans-serif;
+
+  --rail: 1px solid var(--line);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Atmosphere: two distant light sources + drafting grid.
+   Fixed so the page feels like it sits inside a lit enclosure. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 8% -5%, rgba(255, 77, 28, 0.09), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 105%, rgba(201, 162, 39, 0.07), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px) 0 0 / 100% 34px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px) 0 0 / 34px 100%;
+}
+
+/* Film grain — keeps large dark fields from looking like dead pixels. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+#root {
+  position: relative;
+  z-index: 2;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+/* ─── typography primitives ──────────────────────────────────────── */
+
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 30, "WONK" 1, "opsz" 100;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+/* The instrument label. Every piece of metadata wears this. */
+.label {
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--bone-3);
+}
+
+.data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.muted {
+  color: var(--bone-2);
+}
+
+/* ─── layout ─────────────────────────────────────────────────────── */
+
+.app {
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 28px 120px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(8, 8, 10, 0.78);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: var(--rail);
+  padding-top: env(safe-area-inset-top);
+}
+
+.topbar-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 28px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-right: auto;
+}
+
+.brand-mark {
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.04em;
+  color: var(--bone);
+}
+
+.brand-mark em {
+  font-style: normal;
+  color: var(--brass);
+}
+
+.brand-sub {
+  font-family: var(--font-data);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--bone-3);
+}
+
+.nav-link {
+  font-family: var(--font-data);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--bone-3);
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.nav-link:hover {
+  color: var(--bone);
+}
+
+.nav-link.active {
+  color: var(--bone);
+  border-color: var(--line-2);
+}
+
+/* Section headers read like plates on a machine: 01 — PROJECTS ──── */
+.plate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 64px 0 24px;
+}
+
+.plate-index {
+  font-family: var(--font-data);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--brass);
+}
+
+.plate-title {
+  font-family: var(--font-data);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--bone-2);
+  white-space: nowrap;
+}
+
+.plate-rule {
+  flex: 1 1 40px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-2), transparent);
+}
+
+/* ─── masthead ───────────────────────────────────────────────────── */
+
+.masthead {
+  padding: 72px 0 40px;
+  border-bottom: var(--rail);
+}
+
+.masthead-eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 20px;
+}
+
+.masthead h1 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 144;
+  font-weight: 500;
+  font-size: clamp(38px, 7vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.masthead h1 em {
+  font-style: italic;
+  font-variation-settings: "SOFT" 60, "WONK" 1, "opsz" 144;
+  color: var(--brass);
+}
+
+.masthead-note {
+  margin-top: 18px;
+  max-width: 52ch;
+  color: var(--bone-2);
+  font-size: 15px;
+}
+
+/* ─── instrument strip (stats) ───────────────────────────────────── */
+
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border: var(--rail);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  overflow: hidden;
+}
+
+.gauge {
+  padding: 20px 22px 18px;
+  border-right: var(--rail);
+  position: relative;
+}
+
+.gauge:last-child {
+  border-right: none;
+}
+
+/* Tick mark above each gauge, like a dial index. */
+.gauge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 14px;
+  height: 2px;
+  background: var(--line-2);
+}
+
+.gauge.is-hot::before {
+  background: var(--ember);
+}
+
+.gauge-value {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.gauge-value .unit {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--bone-3);
+  letter-spacing: 0;
+  margin-left: 3px;
+}
+
+.gauge.is-hot .gauge-value {
+  color: var(--ember-lit);
+}
+
+.gauge.is-brass .gauge-value {
+  color: var(--brass-lit);
+}
+
+/* ─── buttons ────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 12px 18px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--bone);
+  border-radius: 2px;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.12s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--panel-3);
+  border-color: var(--bone-3);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #14100a;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brass-lit);
+  border-color: var(--brass-lit);
+}
+
+.btn-start {
+  background: transparent;
+  border-color: var(--ember);
+  color: var(--ember-lit);
+}
+
+.btn-start:hover:not(:disabled) {
+  background: var(--ember);
+  border-color: var(--ember);
+  color: #150703;
+}
+
+.btn-stop {
+  background: var(--ember);
+  border-color: var(--ember);
+  color: #150703;
+  box-shadow: 0 0 24px -6px var(--ember);
+}
+
+.btn-stop:hover:not(:disabled) {
+  background: var(--ember-lit);
+  border-color: var(--ember-lit);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--bone-3);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--bone);
+  background: transparent;
+  border-color: var(--line);
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: rgba(196, 70, 60, 0.4);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(196, 70, 60, 0.12);
+  border-color: var(--danger);
+}
+
+.btn-sm {
+  padding: 8px 12px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.btn-lg {
+  padding: 16px 26px;
+  font-size: 12px;
+}
+
+/* ─── forms ──────────────────────────────────────────────────────── */
+
+input,
+textarea,
+select {
+  font-family: var(--font-body);
+  font-size: 15px;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--bone);
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+input[type="datetime-local"],
+input[type="number"] {
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.12);
+}
+
+input::placeholder {
+  color: var(--bone-3);
+}
+
+label {
+  display: block;
+  font-family: var(--font-data);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--bone-3);
+  margin-bottom: 9px;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+.hint {
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: var(--bone-3);
+  line-height: 1.5;
+}
+
+/* ─── panels ─────────────────────────────────────────────────────── */
+
+.panel {
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  border: var(--rail);
+  border-radius: 2px;
+  padding: 26px;
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+}
+
+/* ─── project card ───────────────────────────────────────────────── */
+
+.card {
+  position: relative;
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  border: var(--rail);
+  border-radius: 2px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: border-color 0.25s, transform 0.25s var(--ease);
+}
+
+.card:hover {
+  border-color: var(--line-2);
+  transform: translateY(-2px);
+}
+
+.card.running {
+  border-color: rgba(255, 77, 28, 0.45);
+  box-shadow: 0 0 44px -20px var(--ember), inset 0 1px 0 rgba(255, 77, 28, 0.14);
+}
+
+/* Archived projects sit visibly dormant rather than passing for active ones. */
+.card.archived {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.card.archived:hover {
+  opacity: 1;
+}
+
+.badge-archived {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  font-family: var(--font-data);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--bone-3);
+}
+
+/* Focus brackets on the live card — the instrument locking on. */
+.card.running::before,
+.card.running::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: var(--ember);
+  border-style: solid;
+  opacity: 0.85;
+}
+
+.card.running::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.card.running::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 30, "WONK" 1, "opsz" 60;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  display: block;
+  transition: color 0.18s;
+}
+
+.card-title:hover {
+  color: var(--brass-lit);
+}
+
+.card-desc {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--bone-3);
+  line-height: 1.45;
+}
+
+/* The big readout. This is the hero of every card. */
+.readout {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(34px, 5vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.readout .sec {
+  color: var(--bone-3);
+  font-weight: 400;
+}
+
+.readout.live {
+  color: var(--ember-lit);
+  text-shadow: 0 0 32px rgba(255, 77, 28, 0.4);
+}
+
+.readout.live .sec {
+  color: var(--ember);
+  opacity: 0.75;
+}
+
+.readout-xl {
+  font-size: clamp(36px, 8vw, 58px);
+}
+
+.readout-note {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* ─── ticked progress rail ───────────────────────────────────────── */
+
+.rail {
+  position: relative;
+  height: 9px;
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.rail-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--brass)) 30%, #000), var(--accent, var(--brass)));
+  transition: width 0.9s var(--ease);
+}
+
+.rail-fill.live {
+  background: linear-gradient(90deg, var(--ember-deep), var(--ember));
+}
+
+/* A ruler under the rail — progress is measured, not guessed. Percentage-based
+   so it always reads as 20 even divisions regardless of card width. */
+.rail-scale {
+  height: 4px;
+  margin-top: 4px;
+  background-image: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 5%);
+}
+
+.rail-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 10px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-3);
+}
+
+.rail-meta strong {
+  color: var(--bone-2);
+  font-weight: 500;
+}
+
+.rail-pct {
+  color: var(--brass);
+  letter-spacing: -0.02em;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+/* ─── live indicator ─────────────────────────────────────────────── */
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 0 0 rgba(255, 77, 28, 0.6);
+  animation: ping 2s var(--ease) infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 28, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(255, 77, 28, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 28, 0);
+  }
+}
+
+.streak {
+  font-family: var(--font-data);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--brass);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ─── dial (compact chronograph) ─────────────────────────────────── */
+
+.dial {
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.dial-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.dial-arc {
+  fill: none;
+  stroke: var(--accent, var(--brass));
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s var(--ease);
+}
+
+.dial-arc.live {
+  stroke: var(--ember);
+}
+
+.dial-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.dial-pct {
+  position: absolute;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: var(--bone);
+}
+
+/* ─── mastery grid — the monument ────────────────────────────────── */
+
+.mastery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17px, 1fr));
+  gap: 4px;
+}
+
+.mastery-cell {
+  aspect-ratio: 1;
+  background: var(--panel-2);
+  border-radius: 1px;
+  position: relative;
+  overflow: hidden;
+  animation: cell-in 0.5s var(--ease) both;
+}
+
+.mastery-cell.filled {
+  background: var(--cell, var(--brass));
+  box-shadow: 0 0 12px -4px var(--cell, var(--brass));
+}
+
+/* The frontier cell — where you are right now. */
+.mastery-cell.partial::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--fill, 0%);
+  background: var(--cell, var(--brass));
+}
+
+.mastery-cell.frontier {
+  outline: 1px solid var(--ember);
+  outline-offset: 1px;
+  animation: cell-in 0.5s var(--ease) both, frontier 2.4s ease-in-out infinite 0.6s;
+}
+
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes frontier {
+  0%,
+  100% {
+    outline-color: rgba(255, 77, 28, 0.9);
+  }
+  50% {
+    outline-color: rgba(255, 77, 28, 0.2);
+  }
+}
+
+.mastery-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: var(--rail);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+/* ─── milestones ─────────────────────────────────────────────────── */
+
+.milestones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.milestone {
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--bone-3);
+  background: var(--ink-2);
+  transition: all 0.2s;
+}
+
+.milestone.reached {
+  border-color: var(--brass-deep);
+  color: var(--brass-lit);
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.14), rgba(201, 162, 39, 0.04));
+  box-shadow: inset 0 1px 0 rgba(232, 193, 74, 0.2);
+}
+
+/* ─── celebration ────────────────────────────────────────────────── */
+
+/* Reserves room under the page content for the fixed banner, so everything
+   stays scrollable clear of it. Tall enough for the banner plus its offset. */
+.celebration-spacer {
+  height: 140px;
+}
+
+.celebration {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 18px 16px 22px;
+  background: linear-gradient(135deg, var(--brass), #a9861a);
+  color: #14100a;
+  border-radius: 2px;
+  box-shadow: 0 24px 60px -18px rgba(201, 162, 39, 0.7);
+  animation: rise 0.6s var(--ease) both;
+  max-width: calc(100vw - 40px);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes rise-flush {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.celebration-label {
+  font-family: var(--font-data);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  opacity: 0.7;
+}
+
+.celebration-text {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 40, "WONK" 1;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.celebration button {
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  padding: 10px 14px;
+  border: 1px solid rgba(20, 16, 10, 0.35);
+  border-radius: 2px;
+  color: #14100a;
+  transition: background 0.18s;
+}
+
+.celebration button:hover {
+  background: rgba(20, 16, 10, 0.14);
+}
+
+/* ─── tables ─────────────────────────────────────────────────────── */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--bone-3);
+  text-align: left;
+  padding: 14px 18px;
+  border-bottom: var(--rail);
+  white-space: nowrap;
+}
+
+td {
+  padding: 15px 18px;
+  border-bottom: 1px solid rgba(35, 35, 41, 0.6);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+tbody tr {
+  transition: background 0.15s;
+}
+
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+td.mono {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.tag-live {
+  font-family: var(--font-data);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ember);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ─── modal ──────────────────────────────────────────────────────── */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 4, 6, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fade 0.25s ease both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  width: 100%;
+  max-width: 470px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  padding: 30px;
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95);
+  animation: modal-in 0.35s var(--ease) both;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-head {
+  margin-bottom: 26px;
+  padding-bottom: 18px;
+  border-bottom: var(--rail);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 72;
+  font-weight: 600;
+  font-size: 25px;
+  letter-spacing: -0.03em;
+  margin: 8px 0 0;
+}
+
+/* ─── auth ───────────────────────────────────────────────────────── */
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.auth-stage {
+  position: relative;
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: var(--rail);
+  overflow: hidden;
+}
+
+.auth-numeral {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 20, "WONK" 1, "opsz" 144;
+  font-weight: 600;
+  font-size: clamp(80px, 13vw, 172px);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+
+.auth-numeral em {
+  display: block;
+  font-style: italic;
+  font-variation-settings: "SOFT" 70, "WONK" 1, "opsz" 144;
+  color: var(--brass);
+}
+
+.auth-creed {
+  max-width: 40ch;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--bone-2);
+  margin-top: 32px;
+}
+
+.auth-creed strong {
+  color: var(--bone);
+  font-weight: 600;
+}
+
+/* Decorative mosaic behind the auth stage: 10,000 hours as territory. */
+.auth-mosaic {
+  position: absolute;
+  right: -120px;
+  bottom: -110px;
+  width: 440px;
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 4px;
+  opacity: 0.13;
+  pointer-events: none;
+  transform: rotate(-8deg);
+}
+
+.auth-mosaic i {
+  aspect-ratio: 1;
+  background: var(--bone-3);
+  border-radius: 1px;
+}
+
+.auth-mosaic i.lit {
+  background: var(--brass);
+}
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 340px;
+}
+
+.auth-switch {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: var(--rail);
+  text-align: center;
+}
+
+/* ─── charts ─────────────────────────────────────────────────────── */
+
+.chart-panel {
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  border: var(--rail);
+  border-radius: 2px;
+  padding: 24px 22px 14px;
+  margin-bottom: 16px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.chart-tip {
+  background: var(--ink);
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  padding: 10px 13px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.9);
+}
+
+.chart-tip-label {
+  font-family: var(--font-data);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--bone-3);
+  margin-bottom: 5px;
+}
+
+.chart-tip-value {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--brass-lit);
+}
+
+/* One row per project in the stacked daily tooltip. */
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 0;
+}
+
+.chart-tip-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.chart-tip-name {
+  color: var(--bone-2);
+  margin-right: auto;
+  padding-right: 14px;
+}
+
+.chart-tip-num {
+  color: var(--bone);
+  font-weight: 600;
+}
+
+.chart-tip-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-2);
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--brass-lit);
+  font-weight: 600;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-data);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--bone-3);
+}
+
+.chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 190px;
+}
+
+/* ─── stray timer recovery ───────────────────────────────────────── */
+
+.stray-body {
+  font-size: 14px;
+  color: var(--bone-2);
+  line-height: 1.6;
+}
+
+.stray-note {
+  font-size: 13px;
+  color: var(--bone-3);
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* Stacked, full width: these are consequential choices, not a toolbar, and
+   each label states exactly how much time it keeps. */
+.stray-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 26px;
+}
+
+.stray-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ─── misc ───────────────────────────────────────────────────────── */
+
+.error {
+  font-size: 13.5px;
+  padding: 13px 15px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(196, 70, 60, 0.4);
+  border-left: 2px solid var(--danger);
+  border-radius: 2px;
+  background: rgba(196, 70, 60, 0.09);
+  color: #f0a49e;
+}
+
+.ok {
+  font-family: var(--font-data);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--brass);
+}
+
+.empty {
+  padding: 80px 28px;
+  text-align: center;
+}
+
+.empty-mark {
+  font-family: var(--font-display);
+  font-size: 52px;
+  color: var(--line-2);
+  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 72;
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.prose {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--bone-2);
+}
+
+.prose strong {
+  color: var(--bone);
+  font-family: var(--font-data);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.prose .brass {
+  color: var(--brass-lit);
+}
+
+.table-wrap {
+  border: var(--rail);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  overflow-x: auto;
+}
+
+/* Staggered entrance. Elements set --i to order themselves. */
+.reveal {
+  animation: reveal 0.65s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── responsive ─────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+  .auth-stage {
+    border-right: none;
+    border-bottom: var(--rail);
+    padding: 40px 20px;
+    min-height: auto;
+  }
+
+  .auth-panel {
+    padding: 40px 20px;
+  }
+  .auth-mosaic {
+    width: 300px;
+    right: -60px;
+    bottom: -40px;
+  }
+}
+
+@media (max-width: 680px) {
+  .container {
+    padding: 0 18px 90px;
+  }
+  .topbar-inner {
+    padding: 0 18px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .masthead {
+    padding: 44px 0 32px;
+  }
+  .gauges {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gauge {
+    border-bottom: var(--rail);
+  }
+  .gauge:nth-child(even) {
+    border-right: none;
+  }
+  .plate {
+    margin: 48px 0 20px;
+  }
+  .modal {
+    padding: 24px;
+  }
+  .mastery {
+    grid-template-columns: repeat(auto-fill, minmax(11px, 1fr));
+    gap: 3px;
+  }
+  .celebration {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    transform: none;
+    max-width: none;
+    animation-name: rise-flush;
+  }
+}

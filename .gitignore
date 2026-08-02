@@ -1,0 +1,11 @@
+.env
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+tsconfig.tsbuildinfo
+
+# Database dumps — contain real session data and password hashes
+backups/
